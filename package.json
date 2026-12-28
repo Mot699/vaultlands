@@ -1,0 +1,22 @@
+{
+  "name": "vaultlands",
+  "version": "1.0.0",
+  "description": "Draw an Obsidian vault as an old fantasy map.",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "check": "tsc --noEmit && eslint src",
+    "test": "node test/smoke.mjs"
+  },
+  "author": "Spark Farm",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "^1.16.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3"
+  },
+  "private": true,
+  "type": "module"
+}

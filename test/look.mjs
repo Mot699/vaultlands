@@ -1,0 +1,17 @@
+// Dark theme, the four styles, and Obsidian's own phone mode, each on a picture.
+import { start } from "./app.mjs"; import fs from "fs"; import { execSync } from "child_process";
+const V = "/tmp/vl/vault-look"; fs.rmSync(V, { recursive: true, force: true }); execSync(`python3 test/vault.py ${V}`);
+const a = await start(V); const { page, errors } = a; const ok = (n, c, x = "") => console.log(c ? "PASS" : "FAIL", n, x);
+try {
+	await page.evaluate(() => { app.changeTheme("obsidian"); }); await page.evaluate(() => { app.commands.executeCommandById("vaultlands:open"); }); await page.waitForTimeout(1500);
+	for (const st of ["midnight", "copperplate", "verdant"]) { await page.evaluate(async (s) => { const p = app.plugins.plugins.vaultlands; p.settings.style = s; await p.saveSettings(); p.refreshViews(true); }, st); await page.waitForTimeout(900); await page.screenshot({ path: `/tmp/vl/look-${st}.jpg`, quality: 80 }); }
+	await page.evaluate(() => { app.emulateMobile(true); }); await page.waitForTimeout(4000); await page.waitForFunction(() => window.app?.plugins?.plugins?.vaultlands, null, { timeout: 15000 });
+	await page.setViewportSize({ width: 412, height: 860 }).catch((e) => console.log("size", e.message.slice(0, 80))); await page.waitForTimeout(800);
+	await page.evaluate(() => { app.commands.executeCommandById("vaultlands:open"); }); await page.waitForTimeout(1800); await page.screenshot({ path: "/tmp/vl/look-phone.jpg", quality: 80 });
+	const st = await page.evaluate(() => { const v = app.workspace.getLeavesOfType("vaultlands-map")[0]?.view; const r = v?.contentEl.getBoundingClientRect(); return { mobile: app.isMobile, towns: v?.world?.towns.length, zoom: v?.zoom, w: r?.width, h: r?.height, body: document.body.className.slice(0, 200) }; }); ok("phone mode draws the map", st.mobile && st.towns === 259, JSON.stringify(st));
+	const zoom = () => page.evaluate(() => app.workspace.getLeavesOfType("vaultlands-map")[0].view.zoom); const cdp = await page.context().newCDPSession(page); const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+	await touch("touchStart", [[180, 460], [230, 460]]); for (let i = 1; i <= 8; i++) await touch("touchMove", [[180 - i * 10, 460], [230 + i * 10, 460]]); await touch("touchEnd", []); await page.waitForTimeout(500); ok("two fingers zoom in", (await zoom()) > 1.5, await zoom()); await page.screenshot({ path: "/tmp/vl/look-pinch.jpg", quality: 80 });
+	const hit = await page.evaluate(() => { const v = app.workspace.getLeavesOfType("vaultlands-map")[0].view; const r = document.querySelector(".vaultlands-top").getBoundingClientRect(); const q = v.scale(); for (const t of v.world.towns) { const x = (t.x - v.ox) * q, y = (t.y - v.oy) * q - 3; if (x > 40 && x < r.width - 80 && y > 60 && y < r.height - 120) return [r.left + x, r.top + y, t.note.path]; } });
+	await touch("touchStart", [[hit[0], hit[1]]]); await touch("touchEnd", []); await page.waitForTimeout(700); const first = await page.evaluate(() => { const v = app.workspace.getLeavesOfType("vaultlands-map")[0].view; return [app.workspace.getActiveFile()?.path ?? null, v.pinned]; }); ok("a tap finds a town", first[0] !== null || first[1] >= 0, JSON.stringify([first, hit[2]]));
+	ok("no errors", errors.length === 0, errors.slice(0, 4).join("\n"));
+} catch (e) { console.log("CRASH", e.message.slice(0, 300), errors.slice(0, 5)); await page.screenshot({ path: "/tmp/vl/look-crash.jpg" }).catch(() => {}); } finally { await a.stop(); }

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaultlands: your Obsidian vault as an old fantasy map</title>
+<meta name="description" content="A plugin for Obsidian that draws your vault as a fantasy map. Folders become realms, notes become towns, links become roads.">
+<meta property="og:title" content="Vaultlands">
+<meta property="og:description" content="Your Obsidian vault as an old fantasy map.">
+<meta property="og:image" content="https://vaultlands.jsonic.io/images/map.png">
+<style>
+@font-face { font-family: "Fell Caps"; src: url(IMFeENsc28P.woff2); }
+@font-face { font-family: "Fell"; src: url(IMFeENrm28P.woff2); }
+:root { --paper: #f6ebcf; --ink: #33210f; --soft: #6b5238; --red: #8f2d20; --line: #cdb381; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.55 "Fell", Georgia, serif; }
+main, footer { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { font-family: "Fell Caps", Georgia, serif; font-weight: normal; line-height: 1.15; }
+h1 { font-size: 58px; margin: 44px 0 6px; }
+h2 { font-size: 34px; margin: 56px 0 10px; padding-top: 18px; border-top: 3px double var(--line); color: var(--red); }
+h3 { font-size: 23px; margin: 26px 0 4px; }
+.lead { font-size: 23px; margin: 0 0 24px; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--line); margin: 22px 0; }
+a { color: var(--red); }
+.button { display: inline-block; padding: 11px 24px; background: var(--red); color: #fff8e6; text-decoration: none; border-radius: 3px; }
+.button:hover, .button:focus { background: #6f2016; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td + td, th + th { white-space: nowrap; }
+footer { color: var(--soft); font-size: 16px; padding-bottom: 50px; margin-top: 50px; }
+@media (max-width: 560px) { body { font-size: 18px; } h1 { font-size: 44px; } h2 { font-size: 29px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Vaultlands</h1>
+<p class="lead">Draw your Obsidian vault as an old fantasy map.</p>
+<p>Folders become realms, notes become towns and links become roads. Notes you have not touched for a year fall into ruin. Click a town to open its note.</p>
+<img src="images/map.png" alt="A vault with 259 notes drawn as a map of nine realms" width="1200" height="800">
+<p>The plugin is free. <a href="https://github.com/Mot699/vaultlands/releases/latest">Download it from GitHub</a>: put <code>main.js</code>, <code>manifest.json</code> and <code>styles.css</code> in the folder <code>.obsidian/plugins/vaultlands/</code> of your vault, and turn Vaultlands on under Settings, Community plugins. The <a href="https://github.com/Mot699/vaultlands#readme">guide</a> and the code are there too.</p>
+
+<h2 id="pro">Vaultlands Pro</h2>
+<p>Pro is for putting the map on a wall. It is <strong>$6, paid once</strong>. Try the free plugin first and see whether you like your own land.</p>
+<img src="images/four-styles.png" alt="One map in the four styles: parchment, midnight, copperplate and verdant" width="1200" height="846">
+<table>
+<tr><th></th><th>Free</th><th>Pro, $6</th></tr>
+<tr><td>Explore the whole vault or one folder</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Save a picture, 2400 pixels wide, in the parchment style</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Print files at 300 dots per inch, up to A2 and 18 × 24 inches, as PDF or PNG</td><td></td><td>Yes</td></tr>
+<tr><td>Save the copperplate, midnight and verdant styles</td><td></td><td>Yes</td></tr>
+<tr><td>Your own title, and no credit line</td><td></td><td>Yes</td></tr>
+</table>
+<!--buy-->
+<p>Pro is ready. It is sold through Creem, and the buy button opens here as soon as Creem has checked our shop.</p>
+<!--/buy-->
+<p>You get a small text file with an unlock code. Paste the code into the plugin's settings. It works on all your devices and does not expire. This is a digital file, not a printed poster.</p>
+<img src="images/print-detail-300dpi.jpg" alt="A piece of the A2 print file at full size" width="1400" height="900">
+
+<h2 id="lost">Lost your code?</h2>
+<!--lost-->
+<p>Go to <a href="https://www.creem.io/my-orders/login">your Creem orders</a> and enter the email address you paid with. You can download the file again there.</p>
+<p>If that does not work, write to <a href="mailto:support@jsonic.io">support@jsonic.io</a>.</p>
+<!--/lost-->
+<p>If the code is refused, copy it again from VL to the last letter. Capitals, spaces and dashes do not matter. You can also paste the whole file.</p>
+
+<h2 id="terms">Terms</h2>
+<p>One purchase is for one person, on all of that person's devices. Please do not share the code. You may print your maps and use them as you like, also in your own published work. The software comes as it is, without a warranty. If it does not work for you, ask for your money back within 14 days.</p>
+
+<h2 id="privacy">Privacy</h2>
+<p>The plugin makes no network requests and collects nothing. The unlock code is checked on your device. This page sets no cookies and has no trackers. GitHub hosts it and may log visits. Payments are handled by the shop, which has its own privacy policy. We see your email address and country with an order, and use them only to help you with it.</p>
+
+<h2 id="contact">Contact</h2>
+<!--contact-->
+<p>Write to <a href="mailto:support@jsonic.io">support@jsonic.io</a>, or open an issue on <a href="https://github.com/Mot699/vaultlands/issues">GitHub</a>. Please do not post your code there.</p>
+<!--/contact-->
+</main>
+<footer>
+<p>Vaultlands is made by Spark Farm. It is not made or endorsed by Obsidian. The code and this text were written with an AI assistant. Lettering: IM Fell English by Igino Marini, <a href="OFL.txt">SIL Open Font License</a>.</p>
+</footer>
+</body>
+</html>

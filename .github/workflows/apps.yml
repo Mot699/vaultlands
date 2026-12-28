@@ -1,0 +1,49 @@
+name: Real app on Windows and macOS
+on:
+  workflow_dispatch:
+  push:
+    tags: ["*"]
+permissions:
+  contents: read
+env:
+  OBSIDIAN_VERSION: 1.16.2
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci && npm run build
+      - name: Get Obsidian for Windows
+        if: runner.os == 'Windows'
+        run: |
+          curl -sfL -o o.exe "https://github.com/obsidianmd/obsidian-releases/releases/download/v$OBSIDIAN_VERSION/Obsidian-$OBSIDIAN_VERSION.exe"
+          7z x -y -oone o.exe > /dev/null
+          7z x -y -oapp "$(find one -name app-64.7z)" > /dev/null
+          echo "OBSIDIAN=$(cygpath -w "$PWD/app/Obsidian.exe")" >> "$GITHUB_ENV"
+      - name: Get Obsidian for macOS
+        if: runner.os == 'macOS'
+        run: |
+          curl -sfL -o o.dmg "https://github.com/obsidianmd/obsidian-releases/releases/download/v$OBSIDIAN_VERSION/Obsidian-$OBSIDIAN_VERSION.dmg"
+          hdiutil attach -nobrowse -mountpoint /tmp/o o.dmg > /dev/null
+          cp -R /tmp/o/Obsidian.app .
+          echo "OBSIDIAN=$PWD/Obsidian.app/Contents/MacOS/Obsidian" >> "$GITHUB_ENV"
+      - run: node test/ci.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: picture-${{ runner.os }}
+          path: ci-*.png
