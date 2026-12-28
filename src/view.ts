@@ -51,6 +51,8 @@ export class MapView extends ItemView {
 		else this.stale = true;
 	}, 4000, true);
 	private stale = false;
+	private waiting = false;
+	private closed = false;
 
 	constructor(leaf: WorkspaceLeaf, private plugin: VaultlandsPlugin) {
 		super(leaf);
@@ -80,6 +82,7 @@ export class MapView extends ItemView {
 	}
 
 	async onOpen(): Promise<void> {
+		this.closed = false;
 		const el = this.contentEl;
 		el.empty();
 		el.addClass("vaultlands-view");
@@ -124,10 +127,33 @@ export class MapView extends ItemView {
 		this.registerEvent(this.app.vault.on("delete", () => this.surveySoon()));
 		this.registerEvent(this.app.vault.on("rename", () => this.surveySoon()));
 		await this.plugin.fontsReady(this.contentEl.doc);
-		await this.survey(true);
+		await this.linksReady();
+		if (!this.closed) await this.survey(true);
+	}
+
+	/**
+	 * Right after a start Obsidian is still reading the links. A map drawn then would change shape a moment later,
+	 * under the pointer, so wait until every note has been read. Give up when nothing has moved for a while.
+	 */
+	private async linksReady(): Promise<void> {
+		const { metadataCache, vault } = this.app;
+		const unread = () => vault.getMarkdownFiles().filter((f) => !(f.path in metadataCache.resolvedLinks)).length;
+		let left = unread();
+		if (left === 0) return;
+		this.waiting = true;
+		this.empty.setText("Obsidian is still reading your notes. The map comes next…");
+		this.empty.show();
+		for (let still = 0; left > 0 && still < 40 && !this.closed; still++) {
+			await sleep(250);
+			const now = unread();
+			if (now !== left) still = 0;
+			left = now;
+		}
+		this.waiting = false;
 	}
 
 	async onClose(): Promise<void> {
+		this.closed = true;
 		this.contentEl.win.cancelAnimationFrame(this.frame);
 		this.contentEl.win.cancelAnimationFrame(this.flight);
 	}
@@ -155,6 +181,7 @@ export class MapView extends ItemView {
 
 	/** Reads the vault and builds the map. */
 	async survey(reset: boolean): Promise<void> {
+		if (this.waiting) return;
 		const s = this.plugin.settings;
 		this.stale = false;
 		const notes = collectNotes(this.app, this.area, s.ignored);
