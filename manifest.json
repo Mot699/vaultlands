@@ -1,7 +1,7 @@
 {
 	"id": "vaultlands",
 	"name": "Vaultlands",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.8.7",
 	"description": "Draw your vault as an old fantasy map: folders become realms, notes become towns, links become roads. Explore it, find forgotten notes and save it as a picture.",
 	"author": "Spark Farm",

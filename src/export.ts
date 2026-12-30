@@ -109,7 +109,7 @@ export class ExportModal extends Modal {
 
 	private async save(): Promise<string> {
 		const paper = PAPERS.find((p) => p.id === this.paper) ?? PAPERS[0];
-		const { bytes, ext } = await drawFile(this.contentEl.doc, this.world, {
+		const { bytes, ext } = await drawFile(this.world, {
 			mm: paper.mm,
 			format: this.format,
 			style: this.style,

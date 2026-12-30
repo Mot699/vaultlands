@@ -221,7 +221,7 @@ class VaultlandsSettings extends PluginSettingTab {
 			.setDesc("Vaultlands cannot see how it is used, so a picture of your map or a line about what went wrong helps. Opens GitHub in your browser.")
 			.addButton((b) => b.setButtonText("Open").onClick(() => window.open(FEEDBACK)));
 
-		new Setting(containerEl).setName("Vaultlands Pro").setHeading();
+		new Setting(containerEl).setName("Pro").setHeading();
 		if (plugin.isPro()) {
 			new Setting(containerEl)
 				.setName("Pro is on")

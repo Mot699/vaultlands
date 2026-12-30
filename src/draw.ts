@@ -499,7 +499,7 @@ const grainCache = new Map<string, HTMLCanvasElement>();
 function paper(ctx: Ctx, s: Style): HTMLCanvasElement {
 	const have = grainCache.get(s.id);
 	if (have) return have;
-	const c = ctx.canvas.ownerDocument.createElement("canvas");
+	const c = createEl("canvas");
 	c.width = 512;
 	c.height = 512;
 	const g = c.getContext("2d");

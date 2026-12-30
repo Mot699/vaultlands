@@ -5,7 +5,7 @@ const code = process.env.VAULTLANDS_CODE; const note = fs.readFileSync(process.e
 const a = await start(V); const { page, errors } = a; const ok = (n, c, x = "") => console.log(phone ? "[phone]" : "[desktop]", c ? "PASS" : "FAIL", n, x);
 const pro = () => page.evaluate(() => app.plugins.plugins.vaultlands.isPro());
 const saved = () => page.evaluate(async () => (await app.plugins.plugins.vaultlands.loadData())?.code ?? "");
-const settings = async () => { await page.evaluate(() => { app.plugins.plugins.vaultlands.openSettings(); }); for (let i = 0; i < 25; i++) { for (const q of page.context().pages()) if (await q.locator('.setting-item-name:text-is("Vaultlands Pro")').count().catch(() => 0)) return q; await page.waitForTimeout(200); } throw new Error("no settings page"); };
+const settings = async () => { await page.evaluate(() => { app.plugins.plugins.vaultlands.openSettings(); }); for (let i = 0; i < 25; i++) { for (const q of page.context().pages()) if (await q.locator('.setting-item-name:text-is("Pro")').count().catch(() => 0)) return q; await page.waitForTimeout(200); } throw new Error("no settings page"); };
 const close = async () => { await page.evaluate(() => { app.setting.close(); }); await page.waitForTimeout(300); };
 try {
 	if (phone) { await page.evaluate(() => { app.emulateMobile(true); }); await page.waitForTimeout(4000); await page.waitForFunction(() => window.app?.plugins?.plugins?.vaultlands, null, { timeout: 15000 }); await page.setViewportSize({ width: 412, height: 860 }).catch(() => {}); }

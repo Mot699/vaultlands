@@ -29,7 +29,7 @@ function toBytes(canvas: HTMLCanvasElement, type: string, quality?: number): Pro
 }
 
 /** Draws the whole map as a file. Paper sizes are at 300 dots per inch. */
-export async function drawFile(doc: Document, world: World, o: FileOptions): Promise<{ bytes: Uint8Array<ArrayBuffer>; ext: string }> {
+export async function drawFile(world: World, o: FileOptions): Promise<{ bytes: Uint8Array<ArrayBuffer>; ext: string }> {
 	let w = 2400;
 	let h = Math.round((2400 * MAP_H) / MAP_W);
 	if (o.mm) {
@@ -40,7 +40,7 @@ export async function drawFile(doc: Document, world: World, o: FileOptions): Pro
 	const scale = Math.min(w / MAP_W, h / MAP_H);
 	// Phones refuse a canvas the size of a poster, so a print file is drawn in strips
 	const step = o.mm ? STRIP : h;
-	const canvas = doc.createElement("canvas");
+	const canvas = createEl("canvas");
 	const ctx = canvas.getContext("2d", { willReadFrequently: o.mm !== null && o.format === "png" });
 	if (!ctx) throw new Error("This device has no room for a picture of that size.");
 	const paint = (top: number, height: number) => {
