@@ -1,6 +1,6 @@
 {
   "name": "vaultlands",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Draw an Obsidian vault as an old fantasy map.",
   "scripts": {
     "build": "node esbuild.config.mjs",

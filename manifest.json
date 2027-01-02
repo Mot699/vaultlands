@@ -1,9 +1,9 @@
 {
 	"id": "vaultlands",
 	"name": "Vaultlands",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"minAppVersion": "1.8.7",
-	"description": "Draw your vault as an old fantasy map: folders become realms, notes become towns, links become roads. Explore it, find forgotten notes and save it as a picture.",
+	"description": "See your vault as an old fantasy map, a graph view you can wander. Folders are realms, notes are towns, links are roads. Click a town to open its note, visit forgotten notes, or map a worldbuilding folder on its own.",
 	"author": "Spark Farm",
 	"authorUrl": "https://vaultlands.jsonic.io/",
 	"isDesktopOnly": false

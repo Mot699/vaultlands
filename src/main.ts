@@ -1,4 +1,4 @@
-import { Notice, Plugin, PluginSettingTab, Setting, TFolder } from "obsidian";
+import { Notice, Plugin, PluginSettingTab, requireApiVersion, Setting, SettingDefinitionItem, TFolder } from "obsidian";
 import caps from "../fonts/IMFeENsc28P.woff2";
 import roman from "../fonts/IMFeENrm28P.woff2";
 import { STYLES } from "./draw";
@@ -155,6 +155,14 @@ export default class VaultlandsPlugin extends Plugin {
 	}
 }
 
+interface Row {
+	name: string;
+	desc?: string;
+	/** Other words people may type into the settings search */
+	aliases?: string[];
+	render: (row: Setting) => void;
+}
+
 class VaultlandsSettings extends PluginSettingTab {
 	constructor(private plugin: VaultlandsPlugin) {
 		super(plugin.app, plugin);
@@ -165,22 +173,39 @@ class VaultlandsSettings extends PluginSettingTab {
 		super.hide();
 	}
 
+	/** Obsidian 1.13 and later draws the page from this list and finds the rows in the settings search. */
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [...this.mapRows(), { type: "group", heading: "Pro", items: this.proRows() }];
+	}
+
+	/** Older versions of Obsidian draw the same rows here. */
 	display(): void {
-		const { containerEl, plugin } = this;
-		const s = plugin.settings;
+		const { containerEl } = this;
 		containerEl.empty();
-		new Setting(containerEl).setName("Style").addDropdown((d) => {
-			for (const st of STYLES) d.addOption(st.id, st.pro && !plugin.isPro() ? `${st.name} (Pro, preview)` : st.name);
-			d.setValue(s.style).onChange(async (v) => {
-				s.style = v;
-				await plugin.saveSettings();
-			});
-		});
-		const days = (name: string, desc: string, options: Record<string, string>, get: () => number, set: (n: number) => void) =>
-			new Setting(containerEl)
-				.setName(name)
-				.setDesc(desc)
-				.addDropdown((d) =>
+		const draw = (r: Row) => {
+			const row = new Setting(containerEl).setName(r.name);
+			if (r.desc) row.setDesc(r.desc);
+			r.render(row);
+		};
+		this.mapRows().forEach(draw);
+		new Setting(containerEl).setName("Pro").setHeading();
+		this.proRows().forEach(draw);
+	}
+
+	private redraw(): void {
+		if (requireApiVersion("1.13.0")) this.update();
+		else this.display();
+	}
+
+	private mapRows(): Row[] {
+		const { plugin } = this;
+		const s = plugin.settings;
+		const days = (name: string, desc: string, aliases: string[], options: Record<string, string>, get: () => number, set: (n: number) => void): Row => ({
+			name,
+			desc,
+			aliases,
+			render: (row) =>
+				void row.addDropdown((d) =>
 					d
 						.addOptions(options)
 						.setValue(String(get()))
@@ -188,58 +213,81 @@ class VaultlandsSettings extends PluginSettingTab {
 							set(Number(v));
 							await plugin.saveSettings();
 						}),
-				);
-		days("Notes fall into ruin", "How long a note can go without an edit before it is drawn as a ruin.", { "90": "After 3 months", "180": "After 6 months", "365": "After a year", "730": "After 2 years", "100000": "Never" }, () => s.ruinDays, (n) => (s.ruinDays = n));
-		days("Notes fly a flag", "How recently a note must have been edited to fly a flag.", { "1": "Last day", "7": "Last week", "30": "Last month", "0": "Never" }, () => s.freshDays, (n) => (s.freshDays = n));
-		new Setting(containerEl)
-			.setName("Hide leading numbers in folder names")
-			.setDesc("Writes “01 Projects” as “Projects” on the map.")
-			.addToggle((t) =>
-				t.setValue(s.stripNumbers).onChange(async (v) => {
-					s.stripNumbers = v;
-					await plugin.saveSettings();
-				}),
-			);
-		new Setting(containerEl)
-			.setName("Folders to leave out")
-			.setDesc("One folder path on each line.")
-			.addTextArea((t) =>
-				t
-					.setPlaceholder("Templates")
-					.setValue(s.ignored.join("\n"))
-					.onChange(async (v) => {
-						s.ignored = v
-							.split("\n")
-							.map((l) => l.trim().replace(/^\/+|\/+$/g, ""))
-							.filter((l) => l !== "");
-						await plugin.saveSettings();
+				),
+		});
+		return [
+			{
+				name: "Style",
+				aliases: ["theme", "color", "parchment", "copperplate", "midnight", "verdant"],
+				render: (row) =>
+					void row.addDropdown((d) => {
+						for (const st of STYLES) d.addOption(st.id, st.pro && !plugin.isPro() ? `${st.name} (Pro, preview)` : st.name);
+						d.setValue(s.style).onChange(async (v) => {
+							s.style = v;
+							await plugin.saveSettings();
+						});
 					}),
-			);
+			},
+			days("Notes fall into ruin", "How long a note can go without an edit before it is drawn as a ruin.", ["ruins", "forgotten notes", "old notes"], { "90": "After 3 months", "180": "After 6 months", "365": "After a year", "730": "After 2 years", "100000": "Never" }, () => s.ruinDays, (n) => (s.ruinDays = n)),
+			days("Notes fly a flag", "How recently a note must have been edited to fly a flag.", ["flags", "recent notes"], { "1": "Last day", "7": "Last week", "30": "Last month", "0": "Never" }, () => s.freshDays, (n) => (s.freshDays = n)),
+			{
+				name: "Hide leading numbers in folder names",
+				desc: "Writes “01 Projects” as “Projects” on the map.",
+				render: (row) =>
+					void row.addToggle((t) =>
+						t.setValue(s.stripNumbers).onChange(async (v) => {
+							s.stripNumbers = v;
+							await plugin.saveSettings();
+						}),
+					),
+			},
+			{
+				name: "Folders to leave out",
+				desc: "One folder path on each line.",
+				aliases: ["exclude", "ignore", "hide folders"],
+				render: (row) =>
+					void row.addTextArea((t) =>
+						t
+							.setPlaceholder("Templates")
+							.setValue(s.ignored.join("\n"))
+							.onChange(async (v) => {
+								s.ignored = v
+									.split("\n")
+									.map((l) => l.trim().replace(/^\/+|\/+$/g, ""))
+									.filter((l) => l !== "");
+								await plugin.saveSettings();
+							}),
+					),
+			},
+			{
+				name: "Show your map or report a problem",
+				desc: "Vaultlands cannot see how it is used, so a picture of your map or a line about what went wrong helps. Opens GitHub in your browser.",
+				aliases: ["feedback", "bug", "help"],
+				render: (row) => void row.addButton((b) => b.setButtonText("Open").onClick(() => window.open(FEEDBACK))),
+			},
+		];
+	}
 
-		new Setting(containerEl)
-			.setName("Show your map or report a problem")
-			.setDesc("Vaultlands cannot see how it is used, so a picture of your map or a line about what went wrong helps. Opens GitHub in your browser.")
-			.addButton((b) => b.setButtonText("Open").onClick(() => window.open(FEEDBACK)));
-
-		new Setting(containerEl).setName("Pro").setHeading();
-		if (plugin.isPro()) {
-			new Setting(containerEl)
-				.setName("Pro is on")
-				.setDesc("Print sizes, all styles and your own title are unlocked. Thank you.")
-				.addButton((b) =>
-					b.setButtonText("Remove code").onClick(async () => {
-						s.code = "";
-						await plugin.saveSettings();
-						await plugin.checkCode();
-						this.display();
-					}),
-				);
-			return;
-		}
-		new Setting(containerEl)
-			.setName("Print the map as a poster")
-			.setDesc("Pro adds files for paper up to A2 at 300 dots per inch, three more styles, your own title and no credit line. It is a single payment of $6.")
-			.addButton((b) => b.setButtonText("Get Pro").onClick(() => plugin.openShop()));
+	private proRows(): Row[] {
+		const { plugin } = this;
+		const s = plugin.settings;
+		if (plugin.isPro())
+			return [
+				{
+					name: "Pro is on",
+					desc: "Print sizes, all styles and your own title are unlocked. Thank you.",
+					aliases: ["unlock code", "license"],
+					render: (row) =>
+						void row.addButton((b) =>
+							b.setButtonText("Remove code").onClick(async () => {
+								s.code = "";
+								await plugin.saveSettings();
+								await plugin.checkCode();
+								this.redraw();
+							}),
+						),
+				},
+			];
 		let typed = "";
 		const unlock = async () => {
 			if (typed.trim() === "") {
@@ -248,21 +296,34 @@ class VaultlandsSettings extends PluginSettingTab {
 			}
 			const ok = await plugin.unlock(typed);
 			new Notice(ok ? "Vaultlands Pro is on." : "That code does not match. Copy it again from the file you downloaded, from VL to the last letter.");
-			if (ok) this.display();
+			if (ok) this.redraw();
 		};
-		new Setting(containerEl)
-			.setName("Unlock code")
-			.setDesc("The code is checked on this device. Nothing is sent.")
-			.addText((t) => {
-				t.setPlaceholder("VL-…").onChange((v) => (typed = v));
-				t.inputEl.addEventListener("keydown", (e) => {
-					if (e.key === "Enter" && !e.isComposing) void unlock();
-				});
-			})
-			.addButton((b) => b.setButtonText("Unlock").onClick(unlock));
-		new Setting(containerEl)
-			.setName("Lost your code?")
-			.setDesc("This page shows how to get the file you bought again.")
-			.addButton((b) => b.setButtonText("Get it back").onClick(() => window.open(LOST)));
+		return [
+			{
+				name: "Print the map as a poster",
+				desc: "Pro adds files for paper up to A2 at 300 dots per inch, three more styles, your own title and no credit line. It is a single payment of $6.",
+				aliases: ["buy", "export", "pdf", "png"],
+				render: (row) => void row.addButton((b) => b.setButtonText("Get Pro").onClick(() => plugin.openShop())),
+			},
+			{
+				name: "Unlock code",
+				desc: "The code is checked on this device. Nothing is sent.",
+				aliases: ["license", "activate"],
+				render: (row) =>
+					void row
+						.addText((t) => {
+							t.setPlaceholder("VL-…").onChange((v) => (typed = v));
+							t.inputEl.addEventListener("keydown", (e) => {
+								if (e.key === "Enter" && !e.isComposing) void unlock();
+							});
+						})
+						.addButton((b) => b.setButtonText("Unlock").onClick(unlock)),
+			},
+			{
+				name: "Lost your code?",
+				desc: "This page shows how to get the file you bought again.",
+				render: (row) => void row.addButton((b) => b.setButtonText("Get it back").onClick(() => window.open(LOST))),
+			},
+		];
 	}
 }
